@@ -1,0 +1,79 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file original="module" source-language="en-US" target-language="pl-PL" datatype="plaintext">
+    <body>
+      <trans-unit id="70719754b29b359a20c297898ee618f8">
+        <source>Promotions</source>
+        <target>Promocje</target>
+      </trans-unit>
+      <trans-unit id="128d719b055473b7f2b93049fb3d1e42">
+        <source>until %date%</source>
+        <target>do %date%</target>
+      </trans-unit>
+      <trans-unit id="40fa73c9d0083043c6576dd2b40511e4">
+        <source>net</source>
+        <target>netto</target>
+      </trans-unit>
+      <trans-unit id="58d949771b2a49016259a9fb4fa7499e">
+        <source>gross</source>
+        <target>brutto</target>
+      </trans-unit>
+      <trans-unit id="cffc3a7ef1450a70991313df9a0898ee">
+        <source>Deal of the day</source>
+        <target>Oferta dnia</target>
+      </trans-unit>
+      <trans-unit id="e1703421ece292ecd601e1f41f480734">
+        <source>Tomorrow's deal</source>
+        <target>Oferta na jutro</target>
+      </trans-unit>
+      <trans-unit id="9b4317c928827afd7686b5a10f65a26c">
+        <source>until %time% today</source>
+        <target>do %time% dzisiaj</target>
+      </trans-unit>
+      <trans-unit id="5b2b6488dcfa99b85fb3452e076b77cf">
+        <source>from %time%</source>
+        <target>od %time%</target>
+      </trans-unit>
+      <trans-unit id="6825789fdef78a90e208731505b9d93a">
+        <source>orders %from%–%to%</source>
+        <target>zamówienia %from%–%to%</target>
+      </trans-unit>
+      <trans-unit id="4fa02c865aedd399135dccfcba2a04e4">
+        <source>All promotions</source>
+        <target>Wszystkie promocje</target>
+      </trans-unit>
+      <trans-unit id="e0c9721700ebfb1630946b50cad070d4">
+        <source>Log in to see the price</source>
+        <target>Zaloguj się, aby zobaczyć cenę</target>
+      </trans-unit>
+      <trans-unit id="98b31662daadf66252a824f47fbe73a6">
+        <source>Limit %total% %unit%</source>
+        <target>Limit %total% %unit%</target>
+      </trans-unit>
+      <trans-unit id="e53ef1e3755430e7eb5eaed47c0dfdf0">
+        <source>ordered %ordered% of %total% %unit%</source>
+        <target>zamówiono %ordered% z %total% %unit%</target>
+      </trans-unit>
+      <trans-unit id="0b5bbcc2c5f376ca932195f937b9625c">
+        <source>Less: %name%</source>
+        <target>Mniej: %name%</target>
+      </trans-unit>
+      <trans-unit id="dda1fbaccd3e6b0e6b83859654799678">
+        <source>Quantity: %name%</source>
+        <target>Ilość: %name%</target>
+      </trans-unit>
+      <trans-unit id="0bb56ac9795c845e71eaff0dedfb707f">
+        <source>More: %name%</source>
+        <target>Więcej: %name%</target>
+      </trans-unit>
+      <trans-unit id="0bc099fbb970ddaccea1aa45fe96dae8">
+        <source>Add %name% to cart</source>
+        <target>Dodaj do koszyka: %name%</target>
+      </trans-unit>
+      <trans-unit id="ec211f7c20af43e742bf2570c3cb84f9">
+        <source>Add</source>
+        <target>Dodaj</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

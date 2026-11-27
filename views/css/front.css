@@ -1,0 +1,58 @@
+/*
+ * m4p_dealofday
+ *
+ * @author    Modules4Presta <contact@modules4presta.io>
+ * @copyright 2026 Nice Code sp. z o.o. (Modules4Presta)
+ * @license   https://opensource.org/licenses/MIT MIT License
+ */
+/* Base layout of the section; a theme sets the type, colours and spacing. */
+.m4p-deal__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 24px; }
+.m4p-deal__title { margin: 0; }
+.m4p-deal__all { display: inline-flex; align-items: center; gap: 6px; }
+.m4p-deal__layout { display: grid; grid-template-columns: minmax(0, 1.25fr) repeat(3, minmax(0, 1fr)); gap: 24px; align-items: stretch; }
+.m4p-deal__layout--list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.m4p-deal__list { display: contents; }
+.m4p-deal__item { display: grid; min-width: 0; }
+.m4p-deal__card { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 12px; min-width: 0; padding: 16px 16px 20px; border: 2px solid currentColor; border-radius: var(--r-md, 6px); }
+.m4p-deal__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.m4p-deal__kicker { font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.m4p-deal__clock { display: inline-flex; align-items: center; gap: 8px; margin: 0; }
+:where(.m4p-deal__clock) time { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.m4p-deal__media { display: block; aspect-ratio: 4 / 3; overflow: hidden; }
+.m4p-deal__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.m4p-deal__body { display: grid; gap: 4px; align-content: start; }
+.m4p-deal__name { margin: 0; }
+.m4p-deal__pack, .m4p-deal__lock { margin: 0; }
+.m4p-deal__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 8px 0 0; }
+.m4p-deal__price b, .m4p-deal__price span { white-space: nowrap; }
+.m4p-deal__lowest { margin: 4px 0 0; font-size: 12px; }
+.m4p-deal__lock { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.m4p-deal__meter { display: grid; gap: 6px; margin-top: 12px; }
+.m4p-deal__bar { height: var(--bar-h, 6px); overflow: hidden; border-radius: 3px; background: rgb(0 0 0 / .1); }
+.m4p-deal__bar i { display: block; width: var(--m4p-deal-fill, 0%); height: 100%; background: currentColor; }
+.m4p-deal__meter small { font-variant-numeric: tabular-nums; }
+.m4p-deal__form { display: flex; gap: 8px; margin-top: 12px; }
+.m4p-deal__form .m4p-deal__add { flex: 1; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.m4p-deal__qty { display: inline-flex; align-items: stretch; height: var(--control-h-sm, 40px); border: 1px solid var(--border, currentColor); border-radius: var(--r-sm, 4px); }
+.m4p-deal__qty button { width: var(--spacing-8, 32px); border: 0; background: none; cursor: pointer; }
+.m4p-deal__qty input { width: 44px; border: 0; text-align: center; font-variant-numeric: tabular-nums; background: none; }
+
+@media (max-width: 1000px) {
+  .m4p-deal__layout, .m4p-deal__layout--list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .m4p-deal__card { grid-column: 1 / -1; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto 1fr; column-gap: 24px; }
+  .m4p-deal__top { grid-column: 1 / -1; }
+}
+
+@media (max-width: 720px) {
+  .m4p-deal__layout, .m4p-deal__layout--list { grid-template-columns: minmax(0, 1fr); }
+  .m4p-deal__card { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .m4p-deal__form { flex-direction: column; }
+  .m4p-deal__list { display: grid; grid-auto-flow: column; grid-auto-columns: 62%; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .m4p-deal__list::-webkit-scrollbar { display: none; }
+  .m4p-deal__item { scroll-snap-align: start; }
+}
+.m4p-deal [hidden] { display: none !important; }
+.m4p-deal__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; }
+.m4p-deal__ends { padding: 4px 7px; border-radius: 4px; font-size: 12px; font-weight: 600; line-height: 1; }
+.m4p-deal__plan { margin: 12px 0 0; font-size: 14px; }
+.m4p-deal__plan[hidden] { display: none; }

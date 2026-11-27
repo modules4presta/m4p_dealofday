@@ -1,0 +1,211 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file original="module" source-language="en-US" target-language="en-US" datatype="plaintext">
+    <body>
+      <trans-unit id="cffc3a7ef1450a70991313df9a0898ee">
+        <source>Deal of the day</source>
+        <target>Deal of the day</target>
+      </trans-unit>
+      <trans-unit id="0970e6d6f2ec88feed890353e4892d1c">
+        <source>A home page promotions section led by one product with a countdown to the order cut-off and a meter of the quantity ordered today.</source>
+        <target>A home page promotions section led by one product with a countdown to the order cut-off and a meter of the quantity ordered today.</target>
+      </trans-unit>
+      <trans-unit id="2b545b5b2316b389644021d0c5bbbd4b">
+        <source>Choose at most %max% products for the deal of the day.</source>
+        <target>Choose at most %max% products for the deal of the day.</target>
+      </trans-unit>
+      <trans-unit id="4a13e2dd1289694d7c274a1016227136">
+        <source>Enter the hours as HH:MM, e.g. 14:00.</source>
+        <target>Enter the hours as HH:MM, e.g. 14:00.</target>
+      </trans-unit>
+      <trans-unit id="0268564cbc0583a9d20ce55f2d53ff89">
+        <source>The quantity on offer cannot be negative.</source>
+        <target>The quantity on offer cannot be negative.</target>
+      </trans-unit>
+      <trans-unit id="81981289ffcf4279f8726290c0f20ad6">
+        <source>Choose the category of the other promotions.</source>
+        <target>Choose the category of the other promotions.</target>
+      </trans-unit>
+      <trans-unit id="6cf15cd73dff95f6f9727de778cf1a2c">
+        <source>Choose the products of the other promotions.</source>
+        <target>Choose the products of the other promotions.</target>
+      </trans-unit>
+      <trans-unit id="851bac50f4b97a89fc601191f26425ed">
+        <source>Enter the link address as a full address (https://...) or a path starting with /.</source>
+        <target>Enter the link address as a full address (https://...) or a path starting with /.</target>
+      </trans-unit>
+      <trans-unit id="9a7e58ee13cb727cb7c4acc68f4cafe5">
+        <source>Settings saved.</source>
+        <target>Settings saved.</target>
+      </trans-unit>
+      <trans-unit id="1cf124095a544c1503f322881f956017">
+        <source>Do not show</source>
+        <target>Do not show</target>
+      </trans-unit>
+      <trans-unit id="c9cc8cce247e49bae79f15173ce97354">
+        <source>Save</source>
+        <target>Save</target>
+      </trans-unit>
+      <trans-unit id="d2c24d59e0baff4d0155fbdf62590867">
+        <source>Section</source>
+        <target>Section</target>
+      </trans-unit>
+      <trans-unit id="b78a3223503896721cca1303f776159b">
+        <source>Title</source>
+        <target>Title</target>
+      </trans-unit>
+      <trans-unit id="302453c1add93ea121c72a3773efaa9e">
+        <source>Link next to the title</source>
+        <target>Link next to the title</target>
+      </trans-unit>
+      <trans-unit id="1b273368083d832fa5d22b9d853242ea">
+        <source>Leave empty to hide the link.</source>
+        <target>Leave empty to hide the link.</target>
+      </trans-unit>
+      <trans-unit id="f6968f35dcea5a6f0f57de785fe0e734">
+        <source>Link address</source>
+        <target>Link address</target>
+      </trans-unit>
+      <trans-unit id="b6cbe4ed821b6567a135d1213a6943bb">
+        <source>A full address or a path such as /pl/promocje. Leave empty for the shop's promotions page.</source>
+        <target>A full address or a path such as /pl/promocje. Leave empty for the shop's promotions page.</target>
+      </trans-unit>
+      <trans-unit id="e49ae9cc002aae87a441ff7b6503348f">
+        <source>Prices for logged-in customers only</source>
+        <target>Prices for logged-in customers only</target>
+      </trans-unit>
+      <trans-unit id="f15c1931f60b3d083ef057427fab8b63">
+        <source>Visitors who are not logged in see a link to log in instead of the price and the cart button.</source>
+        <target>Visitors who are not logged in see a link to log in instead of the price and the cart button.</target>
+      </trans-unit>
+      <trans-unit id="068f80c7519d0528fb08e82137a72131">
+        <source>Products</source>
+        <target>Products</target>
+      </trans-unit>
+      <trans-unit id="1b4ff2266a2157842018e297244ec904">
+        <source>Orders until</source>
+        <target>Orders until</target>
+      </trans-unit>
+      <trans-unit id="37974d984ac338cd00ac031612ceb8b5">
+        <source>The countdown runs to this hour, e.g. 14:00. After it the card shows tomorrow's product.</source>
+        <target>The countdown runs to this hour, e.g. 14:00. After it the card shows tomorrow's product.</target>
+      </trans-unit>
+      <trans-unit id="3a63aa78c546eabc66efc3362f2b3df8">
+        <source>Next deal from</source>
+        <target>Next deal from</target>
+      </trans-unit>
+      <trans-unit id="ad516d42dd57f34e1ff2ba53f8a449de">
+        <source>Shown after the countdown ends, e.g. 6:00.</source>
+        <target>Shown after the countdown ends, e.g. 6:00.</target>
+      </trans-unit>
+      <trans-unit id="56cb25931e11e9d0eff44a346eaaf3ba">
+        <source>Badge until the cut-off</source>
+        <target>Badge until the cut-off</target>
+      </trans-unit>
+      <trans-unit id="d1f722c4a1cc79c1446c8a2d0852d65b">
+        <source>Badge after the cut-off</source>
+        <target>Badge after the cut-off</target>
+      </trans-unit>
+      <trans-unit id="20248cbf67005c70b1f77bba679e4613">
+        <source>Quantity on offer today</source>
+        <target>Quantity on offer today</target>
+      </trans-unit>
+      <trans-unit id="b3ddd2889658f35bcb7950f819f6afd0">
+        <source>The bar shows how much of it was ordered since midnight. 0: no bar.</source>
+        <target>The bar shows how much of it was ordered since midnight. 0: no bar.</target>
+      </trans-unit>
+      <trans-unit id="36ce1b00b521165d403cf270a6cc5820">
+        <source>Unit of the quantity</source>
+        <target>Unit of the quantity</target>
+      </trans-unit>
+      <trans-unit id="4374863c5ddad722b97ffff376fcec48">
+        <source>Packaging from the feature</source>
+        <target>Packaging from the feature</target>
+      </trans-unit>
+      <trans-unit id="9f9f4355318690f407bfef4101598ef8">
+        <source>Its value is shown under the product name.</source>
+        <target>Its value is shown under the product name.</target>
+      </trans-unit>
+      <trans-unit id="cb0409e1a6ac1c43ec6de13ff9003bf6">
+        <source>Price unit from the feature</source>
+        <target>Price unit from the feature</target>
+      </trans-unit>
+      <trans-unit id="89cda1fe387b496f351436cc0ae4af4c">
+        <source>Shown after the price, e.g. "net / kg". Without a value the unit from the product's price tab is used.</source>
+        <target>Shown after the price, e.g. "net / kg". Without a value the unit from the product's price tab is used.</target>
+      </trans-unit>
+      <trans-unit id="ae075a4adf95df541f97fc699b70278d">
+        <source>Other promotions</source>
+        <target>Other promotions</target>
+      </trans-unit>
+      <trans-unit id="9ef6f95c4053b64a4f0507d1a294cb5d">
+        <source>Number of products next to the deal</source>
+        <target>Number of products next to the deal</target>
+      </trans-unit>
+      <trans-unit id="d1e339a7bd6e173a84d89011ed449b6d">
+        <source>0: only the deal card. At most %max%.</source>
+        <target>0: only the deal card. At most %max%.</target>
+      </trans-unit>
+      <trans-unit id="a73f313cd97ef3aa6e18d87194f0d219">
+        <source>Products shown</source>
+        <target>Products shown</target>
+      </trans-unit>
+      <trans-unit id="7e6abc15af922ea91f506b934fc156ab">
+        <source>Products with a current discount</source>
+        <target>Products with a current discount</target>
+      </trans-unit>
+      <trans-unit id="1675096e458f79222e3c6df8816411e4">
+        <source>Products from a category</source>
+        <target>Products from a category</target>
+      </trans-unit>
+      <trans-unit id="d4fbdd458873ec8485bac7cd86c924ac">
+        <source>Chosen products</source>
+        <target>Chosen products</target>
+      </trans-unit>
+      <trans-unit id="3adbdb3ac060038aa0e6e6c138ef9873">
+        <source>Category</source>
+        <target>Category</target>
+      </trans-unit>
+      <trans-unit id="5c42f98a3360701428e1f11b4e94e9ba">
+        <source>Products in the order set in the category.</source>
+        <target>Products in the order set in the category.</target>
+      </trans-unit>
+      <trans-unit id="61c9a7843ed5bc28d7a0d900f89f21f7">
+        <source>Shown in this order; inactive products are skipped.</source>
+        <target>Shown in this order; inactive products are skipped.</target>
+      </trans-unit>
+      <trans-unit id="d57805c7ec4baac17d8602f5f42e141f">
+        <source>Search by name or reference. The first product is the deal today, the next one tomorrow and so on in a loop; the order starts again from the first product when you change the list. A product without a current discount (a specific price) is skipped for the next one.</source>
+        <target>Search by name or reference. The first product is the deal today, the next one tomorrow and so on in a loop; the order starts again from the first product when you change the list. A product without a current discount (a specific price) is skipped for the next one.</target>
+      </trans-unit>
+      <trans-unit id="003915ea608e7af20b462bd788997843">
+        <source>No product: only the other promotions are shown.</source>
+        <target>No product: only the other promotions are shown.</target>
+      </trans-unit>
+      <trans-unit id="3b9b12c51e3ff8ba1e66d201b52dfa02">
+        <source>Today: %today%. Tomorrow: %tomorrow%.</source>
+        <target>Today: %today%. Tomorrow: %tomorrow%.</target>
+      </trans-unit>
+      <trans-unit id="f77af7695f71323808f9b6e2795cde86">
+        <source>Move up</source>
+        <target>Move up</target>
+      </trans-unit>
+      <trans-unit id="dd9f0c7e1bb3b749bd423e3544b4a8e3">
+        <source>Move down</source>
+        <target>Move down</target>
+      </trans-unit>
+      <trans-unit id="1063e38cb53d94d386f21227fcd84717">
+        <source>Remove</source>
+        <target>Remove</target>
+      </trans-unit>
+      <trans-unit id="e4a1352f718ecd2b30952a077a947515">
+        <source>No product found. Check the name or reference.</source>
+        <target>No product found. Check the name or reference.</target>
+      </trans-unit>
+      <trans-unit id="e8b417211e467c9a7e7d275a81c01bca">
+        <source>Search by name or reference</source>
+        <target>Search by name or reference</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

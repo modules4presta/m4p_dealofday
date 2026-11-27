@@ -1,0 +1,21 @@
+/*
+ * m4p_dealofday
+ *
+ * @author    Modules4Presta <contact@modules4presta.io>
+ * @copyright 2026 Nice Code sp. z o.o. (Modules4Presta)
+ * @license   https://opensource.org/licenses/MIT MIT License
+ */
+.m4p-dod-picker { max-width: 640px; }
+.m4p-dod-picker__list { margin: 0 0 8px; padding-left: 24px; }
+.m4p-dod-picker__list:empty { display: none; }
+.m4p-dod-picker__list li { padding: 4px 0; border-bottom: 1px solid #e5e5e5; }
+.m4p-dod-picker__list li:last-child { border-bottom: 0; }
+.m4p-dod-picker__item { display: flex; align-items: center; gap: 8px; }
+.m4p-dod-picker__name { flex: 1; min-width: 0; }
+.m4p-dod-picker__ref { color: #6c868e; }
+.m4p-dod-picker__search { position: relative; }
+.m4p-dod-picker__results { position: absolute; z-index: 10; left: 0; right: 0; max-height: 280px; margin: 2px 0 0; padding: 0; overflow-y: auto; list-style: none; background: #fff; border: 1px solid #bbcdd2; border-radius: 4px; }
+.m4p-dod-picker__results button { display: block; width: 100%; padding: 6px 10px; text-align: left; background: none; border: 0; }
+.m4p-dod-picker__results button:hover,
+.m4p-dod-picker__results button:focus { background: #f4f9fb; }
+.m4p-dod-picker__results p { margin: 0; padding: 6px 10px; }
