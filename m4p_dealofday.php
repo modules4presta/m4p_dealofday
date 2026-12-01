@@ -1,4 +1,5 @@
 <?php
+
 /**
  * m4p_dealofday
  *
@@ -6,6 +7,7 @@
  * @copyright 2026 Nice Code sp. z o.o. (Modules4Presta)
  * @license   https://opensource.org/licenses/MIT MIT License
  */
+
 declare(strict_types=1);
 
 if (!defined('_PS_VERSION_')) {
@@ -216,7 +218,7 @@ class M4p_Dealofday extends Module
             return [];
         }
         $existing = array_map('intval', array_column(Db::getInstance()->executeS(
-            'SELECT id_product FROM `' . _DB_PREFIX_ . 'product` WHERE id_product IN (' . implode(',', $ids) . ')'
+            'SELECT id_product FROM `' . _DB_PREFIX_ . 'product` WHERE id_product IN (' . implode(',', $ids) . ')',
         ) ?: [], 'id_product'));
 
         return array_values(array_intersect($ids, $existing));
@@ -616,7 +618,7 @@ class M4p_Dealofday extends Module
             $this->context->link,
             new PriceFormatter(),
             new ProductColorsRetriever(),
-            $this->context->getTranslator()
+            $this->context->getTranslator(),
         );
         $settings = $presenterFactory->getPresentationSettings();
 
