@@ -52,7 +52,7 @@ class M4p_Dealofday extends Module
     {
         $this->name = 'm4p_dealofday';
         $this->tab = 'front_office_features';
-        $this->version = '1.1.1';
+        $this->version = '1.1.2';
         $this->author = 'Modules4Presta';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -603,7 +603,9 @@ class M4p_Dealofday extends Module
             return '';
         }
 
-        return $this->trans('until %date%', ['%date%' => date('j.m', $time)], 'Modules.M4pdealofday.Shop');
+        $date = class_exists('M4pCoreDates') ? M4pCoreDates::day($time) : date('j.m', $time);
+
+        return $this->trans('until %date%', ['%date%' => $date], 'Modules.M4pdealofday.Shop');
     }
 
     private function present(array $rows): array

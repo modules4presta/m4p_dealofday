@@ -2,7 +2,7 @@
 <module>
 	<name>m4p_dealofday</name>
 	<displayName><![CDATA[Deal of the day]]></displayName>
-	<version><![CDATA[1.1.1]]></version>
+	<version><![CDATA[1.1.2]]></version>
 	<description><![CDATA[A home page promotions section led by one product with a countdown to the order cut-off and a meter of the quantity ordered today.]]></description>
 	<author><![CDATA[Modules4Presta]]></author>
 	<tab><![CDATA[front_office_features]]></tab>

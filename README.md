@@ -46,7 +46,7 @@ module settings; discounts and products stay in the catalogue.
 |---|---|
 | PrestaShop | 8.0 – 9.x |
 | PHP | 7.4+ |
-| Requirements | none |
+| Requirements | none; with M4P Core 1.29.0 or newer installed, the end date of an offer follows the date format of the shop language (optional) |
 | Multistore | Settings are saved in the shop context of the back office; orders are counted per shop |
 | Themes | Works with any theme – a template and a base layout ship in the module; style the `.m4p-deal__*` classes to match the theme |
 

@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [1.1.2] - 2026-12-04
+
+### Changed
+
+- The end date of an offer follows the date format of the shop language when M4P Core 1.29.0 or newer is installed
+  ("until 7 Dec" in English, "do 7.12" in Polish); without it the date is shown as day.month. M4P Core is optional.
+
 ## [1.1.1] - 2026-11-25
 
 ### Changed
