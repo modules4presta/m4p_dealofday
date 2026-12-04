@@ -2,7 +2,7 @@
 <module>
 	<name>m4p_dealofday</name>
 	<displayName><![CDATA[Oferta dnia]]></displayName>
-	<version><![CDATA[1.1.1]]></version>
+	<version><![CDATA[1.1.2]]></version>
 	<description><![CDATA[Sekcja promocji na stronie głównej z jednym produktem na czele, odliczaniem do godziny przyjmowania zamówień i paskiem ilości zamówionej dzisiaj.]]></description>
 	<author><![CDATA[Modules4Presta]]></author>
 	<tab><![CDATA[front_office_features]]></tab>
