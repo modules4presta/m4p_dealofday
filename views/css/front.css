@@ -37,6 +37,14 @@
 .m4p-deal__qty button { width: var(--spacing-8, 32px); border: 0; background: none; cursor: pointer; }
 .m4p-deal__qty input { width: 44px; border: 0; text-align: center; font-variant-numeric: tabular-nums; background: none; }
 
+/* The offer alone: the card spans the row, the photo beside the details */
+@media (min-width: 721px) {
+  .m4p-deal__layout--solo { grid-template-columns: minmax(0, 1fr); }
+  .m4p-deal__layout--solo .m4p-deal__card { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: auto 1fr; column-gap: 24px; }
+  .m4p-deal__layout--solo .m4p-deal__body { align-content: center; }
+  .m4p-deal__layout--solo .m4p-deal__top { grid-column: 1 / -1; }
+}
+
 @media (max-width: 1000px) {
   .m4p-deal__layout, .m4p-deal__layout--list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .m4p-deal__card { grid-column: 1 / -1; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto 1fr; column-gap: 24px; }

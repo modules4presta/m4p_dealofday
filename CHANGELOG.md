@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [1.1.3] - 2026-12-07
+
+### Changed
+
+- An offer without more products in the section takes the whole row, with the photo beside the details.
+
 ## [1.1.2] - 2026-12-04
 
 ### Changed

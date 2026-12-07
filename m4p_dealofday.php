@@ -52,7 +52,7 @@ class M4p_Dealofday extends Module
     {
         $this->name = 'm4p_dealofday';
         $this->tab = 'front_office_features';
-        $this->version = '1.1.2';
+        $this->version = '1.1.3';
         $this->author = 'Modules4Presta';
         $this->need_instance = 0;
         $this->bootstrap = true;
