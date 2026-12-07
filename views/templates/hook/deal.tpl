@@ -16,7 +16,7 @@
     {/if}
   </div>
 
-  <div class="m4p-deal__layout{if !$m4pDeal.deal} m4p-deal__layout--list{/if}">
+  <div class="m4p-deal__layout{if !$m4pDeal.deal} m4p-deal__layout--list{elseif !$m4pDeal.products} m4p-deal__layout--solo{/if}">
     {if $m4pDeal.deal}
       {$deal = $m4pDeal.deal}
       {$product = $deal.product}
