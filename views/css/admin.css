@@ -5,17 +5,21 @@
  * @copyright 2026 Nice Code sp. z o.o. (Modules4Presta)
  * @license   https://opensource.org/licenses/MIT MIT License
  */
-.m4p-dod-picker { max-width: 640px; }
-.m4p-dod-picker__list { margin: 0 0 8px; padding-left: 24px; }
-.m4p-dod-picker__list:empty { display: none; }
-.m4p-dod-picker__list li { padding: 4px 0; border-bottom: 1px solid #e5e5e5; }
-.m4p-dod-picker__list li:last-child { border-bottom: 0; }
-.m4p-dod-picker__item { display: flex; align-items: center; gap: 8px; }
-.m4p-dod-picker__name { flex: 1; min-width: 0; }
-.m4p-dod-picker__ref { color: #6c868e; }
-.m4p-dod-picker__search { position: relative; }
-.m4p-dod-picker__results { position: absolute; z-index: 10; left: 0; right: 0; max-height: 280px; margin: 2px 0 0; padding: 0; overflow-y: auto; list-style: none; background: #fff; border: 1px solid #bbcdd2; border-radius: 4px; }
-.m4p-dod-picker__results button { display: block; width: 100%; padding: 6px 10px; text-align: left; background: none; border: 0; }
-.m4p-dod-picker__results button:hover,
-.m4p-dod-picker__results button:focus { background: #f4f9fb; }
-.m4p-dod-picker__results p { margin: 0; padding: 6px 10px; }
+.m4p-admin .m4p-field[hidden] { display: none; }
+.m4p-admin .m4p-dod-picker__list { margin: 0 0 var(--m4p-s2); padding: 0; list-style: none; border: 1px solid var(--m4p-line); background: var(--m4p-surface); }
+.m4p-admin .m4p-dod-picker__item { display: flex; align-items: center; gap: var(--m4p-s3); min-width: 0; padding: var(--m4p-s2) var(--m4p-s2) var(--m4p-s2) var(--m4p-s3); }
+.m4p-admin .m4p-dod-picker__item + .m4p-dod-picker__item { border-top: 1px solid var(--m4p-line); }
+.m4p-admin .m4p-dod-picker__number { flex: none; min-width: 2ch; color: var(--m4p-muted); font-size: var(--m4p-fs-help); font-variant-numeric: tabular-nums; text-align: right; }
+.m4p-admin .m4p-dod-picker__name { display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: baseline; gap: 0 var(--m4p-s2); min-width: 0; overflow-wrap: anywhere; }
+.m4p-admin .m4p-dod-picker__ref { color: var(--m4p-muted); font-size: var(--m4p-fs-help); }
+.m4p-admin .m4p-dod-picker__actions { display: flex; flex: none; gap: var(--m4p-s1); }
+.m4p-admin .m4p-dod-picker__up { transform: rotate(180deg); }
+.m4p-admin .m4p-dod-picker__empty { padding: var(--m4p-s3); color: var(--m4p-text-2); }
+.m4p-admin .m4p-dod-picker__search { position: relative; }
+.m4p-admin .m4p-dod-picker__search .m4p-input { padding-left: 36px; }
+.m4p-admin .m4p-dod-picker__glass { position: absolute; top: 50%; left: 12px; color: var(--m4p-muted); transform: translateY(-50%); pointer-events: none; }
+.m4p-admin .m4p-dod-picker__results { position: absolute; z-index: 20; top: 100%; left: 0; right: 0; max-height: 280px; margin: 2px 0 0; padding: var(--m4p-s1) 0; overflow-y: auto; list-style: none; border: 1px solid var(--m4p-line-strong); border-radius: var(--m4p-radius); background: var(--m4p-surface); box-shadow: var(--m4p-shadow-savebar); }
+.m4p-admin .m4p-dod-picker__results button { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--m4p-s2); width: 100%; padding: var(--m4p-s2) var(--m4p-s3); border: 0; background: none; color: var(--m4p-ink); font: inherit; text-align: left; cursor: pointer; }
+.m4p-admin .m4p-dod-picker__results button:hover,
+.m4p-admin .m4p-dod-picker__results button:focus-visible { background: var(--m4p-sunken); outline: none; }
+.m4p-admin .m4p-dod-picker__none { padding: var(--m4p-s2) var(--m4p-s3); color: var(--m4p-text-2); }
