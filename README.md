@@ -62,11 +62,17 @@ The module performs no core overrides and adds no database tables; its settings 
 
 ## Configuration options
 
-| Section | Fields |
-|---|---|
-| **Section** | Title, label and address of the link next to the title (empty label: no link; empty address: the promotions page), prices for logged-in customers only. |
-| **Deal of the day** | Products in rotation (search by name or reference; the first is the deal today, the next one tomorrow, in a loop – the page shows today's and tomorrow's product; no product: no deal card), orders until (the countdown end, e.g. 14:00), next deal from (the hour the card opens again, e.g. 6:00), badges until and after the cut-off, quantity on offer today (0: no bar), unit of the quantity, features shown as the packaging and the price unit. |
-| **Other promotions** | Number of products next to the deal (0: only the deal card), products shown: with a current discount, from a category (in the category's order) or chosen products. |
+The page opens with the module state: today's deal product (and tomorrow's when there are more), the order cut-off
+with the hour of the next deal, and how many other promotions show next to it.
+
+| Tab | Card | Settings |
+|---|---|---|
+| Deal of the day | **Products in turn** | Products found by name or reference, moved up or down and removed; the first is the deal today, the next one tomorrow, in a loop; no product: no deal card. |
+| Deal of the day | **Hours** | Orders until (the countdown end, e.g. 14:00; empty: the order cut-off of the shop from M4P Core, 14:00 without it), next deal from (the hour the card opens again, e.g. 6:00), badges until and after the cut-off. |
+| Deal of the day | **Ordered today** | Quantity on offer today (0: no bar) and its unit. |
+| Deal of the day | **Product details on the card** | Features shown as the packaging and the price unit. |
+| Other promotions | **Products next to the deal** | Number of products (0: only the deal card); products with a current discount, from a category (in the category's order) or chosen products. |
+| Heading and prices | **Section heading**, **Prices** | Title, label and address of the link next to the title (empty label: no link; empty address: the promotions page), prices for logged-in customers only. |
 
 ## Frequently asked questions
 

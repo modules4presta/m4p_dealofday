@@ -27,11 +27,15 @@ class M4p_Dealofday extends Module
     private const MAX_DEAL_PRODUCTS = 60;
     private const SEARCH_LIMIT = 20;
     private const SOURCES = ['discounted', 'category', 'products'];
+    private const PAGE_ID = 'm4p-dealofday';
+    private const SUBMIT = 'submitM4pDealofday';
+    private const CORE_MODULE = 'm4p_core';
+    private const DEFAULT_CUTOFF = '14:00';
 
     private const DEFAULTS = [
         'M4P_DOD_PRODUCTS' => '',
         'M4P_DOD_ROTATION_START' => '',
-        'M4P_DOD_CUTOFF' => '14:00',
+        'M4P_DOD_CUTOFF' => '',
         'M4P_DOD_NEXT' => '06:00',
         'M4P_DOD_POOL' => 0,
         'M4P_DOD_COUNT' => 3,
@@ -52,7 +56,7 @@ class M4p_Dealofday extends Module
     {
         $this->name = 'm4p_dealofday';
         $this->tab = 'front_office_features';
-        $this->version = '1.1.3';
+        $this->version = '1.2.0';
         $this->author = 'Modules4Presta';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -130,22 +134,43 @@ class M4p_Dealofday extends Module
         return $ids;
     }
 
-    // ---- Back office -------------------------------------------------------------------------
-
     public function getContent(): string
     {
         if (Tools::getValue('action') === 'searchProducts') {
             header('Content-Type: application/json; charset=utf-8');
             exit(json_encode($this->searchProducts((string) Tools::getValue('q')), JSON_UNESCAPED_UNICODE));
         }
-        $this->context->controller->addCSS($this->_path . 'views/css/admin.css');
-        $this->context->controller->addJS($this->_path . 'views/js/admin.js');
-        $output = Tools::isSubmit('submitM4pDealofday') ? $this->save() : '';
+        $alerts = [];
+        if (Tools::isSubmit(self::SUBMIT)) {
+            $errors = $this->save();
+            if ($errors === []) {
+                Tools::redirectAdmin($this->adminUrl(['saved' => 1]));
+            }
+            foreach ($errors as $error) {
+                $alerts[] = ['type' => 'danger', 'text' => $error];
+            }
+        }
+        if (Tools::getValue('saved')) {
+            $alerts[] = ['type' => 'success', 'text' => $this->trans('Settings saved.', [], 'Modules.M4pdealofday.Admin')];
+        }
 
-        return $output . $this->renderForm();
+        $controller = $this->context->controller;
+        foreach (['m4p-admin', 'admin'] as $file) {
+            $controller->addCSS($this->_path . 'views/css/' . $file . '.css?v=' . filemtime(__DIR__ . '/views/css/' . $file . '.css'), 'all');
+            $controller->addJS($this->_path . 'views/js/' . $file . '.js?v=' . filemtime(__DIR__ . '/views/js/' . $file . '.js'));
+        }
+        $this->context->smarty->assign('m4p_page', $this->adminPage($alerts));
+
+        return $this->context->smarty->fetch(__DIR__ . '/views/templates/admin/m4p-admin/page.tpl');
     }
 
-    private function save(): string
+    private function adminUrl(array $params = []): string
+    {
+        return $this->context->link->getAdminLink('AdminModules', true, [], array_merge(['configure' => $this->name], $params));
+    }
+
+    /** @return string[] what to correct; empty when everything was saved */
+    private function save(): array
     {
         $errors = [];
         $dealIds = $this->postedIds('M4P_DOD_PRODUCTS');
@@ -153,7 +178,8 @@ class M4p_Dealofday extends Module
             $errors[] = $this->trans('Choose at most %max% products for the deal of the day.', ['%max%' => self::MAX_DEAL_PRODUCTS], 'Modules.M4pdealofday.Admin');
         }
         foreach (['M4P_DOD_CUTOFF', 'M4P_DOD_NEXT'] as $key) {
-            if (!preg_match(self::TIME_PATTERN, trim((string) Tools::getValue($key)))) {
+            $time = trim((string) Tools::getValue($key));
+            if (($time !== '' || $key !== 'M4P_DOD_CUTOFF') && !preg_match(self::TIME_PATTERN, $time)) {
                 $errors[] = $this->trans('Enter the hours as HH:MM, e.g. 14:00.', [], 'Modules.M4pdealofday.Admin');
                 break;
             }
@@ -182,14 +208,15 @@ class M4p_Dealofday extends Module
             }
         }
         if ($errors !== []) {
-            return $this->displayError(implode('<br>', array_unique($errors)));
+            return array_values(array_unique($errors));
         }
 
         if (implode(',', $dealIds) !== (string) Configuration::get('M4P_DOD_PRODUCTS')) {
             Configuration::updateValue('M4P_DOD_ROTATION_START', date('Y-m-d'));
         }
         Configuration::updateValue('M4P_DOD_PRODUCTS', implode(',', $dealIds));
-        Configuration::updateValue('M4P_DOD_CUTOFF', $this->normalizeTime((string) Tools::getValue('M4P_DOD_CUTOFF')));
+        $cutoff = trim((string) Tools::getValue('M4P_DOD_CUTOFF'));
+        Configuration::updateValue('M4P_DOD_CUTOFF', $cutoff === '' ? '' : $this->normalizeTime($cutoff));
         Configuration::updateValue('M4P_DOD_NEXT', $this->normalizeTime((string) Tools::getValue('M4P_DOD_NEXT')));
         Configuration::updateValue('M4P_DOD_POOL', $pool);
         Configuration::updateValue('M4P_DOD_COUNT', min(self::MAX_PRODUCTS, max(0, (int) Tools::getValue('M4P_DOD_COUNT'))));
@@ -207,7 +234,7 @@ class M4p_Dealofday extends Module
             Configuration::updateValue($key, $values);
         }
 
-        return $this->displayConfirmation($this->trans('Settings saved.', [], 'Modules.M4pdealofday.Admin'));
+        return [];
     }
 
     /** Ids of existing products from a picker's comma-separated value, in the chosen order. */
@@ -289,182 +316,338 @@ class M4p_Dealofday extends Module
         }, Db::getInstance()->executeS($query) ?: []);
     }
 
-    private function renderPicker(string $name, array $ids): string
+    private function adminPage(array $alerts): array
     {
-        $this->context->smarty->assign('m4pDodPicker', [
-            'name' => $name,
-            'value' => implode(',', $ids),
-            'products' => json_encode($this->productsByIds($ids), JSON_UNESCAPED_UNICODE),
-            'search_url' => $this->context->link->getAdminLink('AdminModules', true, [], ['configure' => $this->name]),
-        ]);
+        $languages = [];
+        foreach (Language::getLanguages(false) as $language) {
+            $languages[] = ['id' => (int) $language['id_lang'], 'iso' => (string) $language['iso_code'], 'name' => (string) $language['name']];
+        }
+        $enabled = Module::isEnabled($this->name);
+        $repository = 'https://github.com/modules4presta/' . $this->name;
 
-        return $this->display(__FILE__, 'views/templates/admin/product-picker.tpl');
+        return [
+            'id' => self::PAGE_ID,
+            'action' => $this->adminUrl(),
+            'submit_name' => self::SUBMIT,
+            'lang_id' => (int) $this->context->language->id,
+            'languages' => $languages,
+            'header' => [
+                'logo' => $this->_path . 'views/img/brand/m4p-free.svg',
+                'mark' => 'DD',
+                'name' => $this->displayName,
+                'purpose' => $this->trans('Promotions on the home page, led by one product with a countdown to the order cut-off.', [], 'Modules.M4pdealofday.Admin'),
+                'version' => $this->version,
+                'enabled' => $enabled,
+                'status' => $enabled ? $this->trans('Enabled', [], 'Modules.M4pdealofday.Admin') : $this->trans('Disabled', [], 'Modules.M4pdealofday.Admin'),
+                'update' => $this->updateState(),
+                'links' => [
+                    ['label' => $this->trans('Documentation', [], 'Modules.M4pdealofday.Admin'), 'url' => $repository . '#readme'],
+                    ['label' => $this->trans('Changes', [], 'Modules.M4pdealofday.Admin'), 'url' => $repository . '/blob/main/CHANGELOG.md'],
+                    ['label' => $this->trans('Help', [], 'Modules.M4pdealofday.Admin'), 'url' => $repository . '/issues'],
+                ],
+            ],
+            'tiles' => $this->stateTiles(),
+            'alerts' => $alerts,
+            'tabs' => [
+                ['id' => 'deal', 'label' => $this->trans('Deal of the day', [], 'Modules.M4pdealofday.Admin'), 'cards' => $this->dealCards()],
+                ['id' => 'others', 'label' => $this->trans('Other promotions', [], 'Modules.M4pdealofday.Admin'), 'cards' => $this->otherCards()],
+                ['id' => 'section', 'label' => $this->trans('Heading and prices', [], 'Modules.M4pdealofday.Admin'), 'cards' => $this->sectionCards()],
+            ],
+            'i18n' => [
+                'state' => $this->trans('Module state', [], 'Modules.M4pdealofday.Admin'),
+                'tasks' => $this->trans('Settings', [], 'Modules.M4pdealofday.Admin'),
+                'changed' => $this->trans('Changed fields: %count%', [], 'Modules.M4pdealofday.Admin'),
+                'saving' => $this->trans('Saving…', [], 'Modules.M4pdealofday.Admin'),
+                'discard' => $this->trans('Discard changes', [], 'Modules.M4pdealofday.Admin'),
+                'save' => $this->trans('Save changes', [], 'Modules.M4pdealofday.Admin'),
+                'select_all' => $this->trans('Select all', [], 'Modules.M4pdealofday.Admin'),
+                'selected' => $this->trans('Selected %checked% of %total%', [], 'Modules.M4pdealofday.Admin'),
+                'field_language' => $this->trans('Field language', [], 'Modules.M4pdealofday.Admin'),
+                'filled' => $this->trans('Filled in', [], 'Modules.M4pdealofday.Admin'),
+                'empty' => $this->trans('Empty', [], 'Modules.M4pdealofday.Admin'),
+                'empty_languages' => $this->trans('Empty languages: %count%', [], 'Modules.M4pdealofday.Admin'),
+                'on' => $this->trans('Yes', [], 'Modules.M4pdealofday.Admin'),
+                'off' => $this->trans('No', [], 'Modules.M4pdealofday.Admin'),
+            ],
+        ];
     }
 
-    private function renderForm(): string
+    /** The posted value after a failed save, otherwise the saved one. */
+    private function formValue(string $key): string
     {
-        $helper = new HelperForm();
-        $helper->module = $this;
-        $helper->name_controller = $this->name;
-        $helper->token = Tools::getAdminTokenLite('AdminModules');
-        $helper->currentIndex = AdminController::$currentIndex . '&configure=' . $this->name;
-        $helper->submit_action = 'submitM4pDealofday';
-        $helper->default_form_language = (int) Configuration::get('PS_LANG_DEFAULT');
-        $helper->allow_employee_form_lang = (int) Configuration::get('PS_BO_ALLOW_EMPLOYEE_FORM_LANG');
-        $helper->languages = $this->context->controller->getLanguages();
-        foreach (array_keys(self::DEFAULTS) as $key) {
-            $helper->fields_value[$key] = Tools::getValue($key, Configuration::get($key));
-        }
-        foreach (self::LANG_KEYS as $key) {
-            foreach (Language::getIDs(false) as $idLang) {
-                $helper->fields_value[$key][$idLang] = Tools::getValue($key . '_' . $idLang, (string) Configuration::get($key, $idLang));
-            }
+        return (string) Tools::getValue($key, Configuration::get($key));
+    }
+
+    /** @return array<int, string> */
+    private function formLang(string $key): array
+    {
+        $values = [];
+        foreach (Language::getIDs(false) as $idLang) {
+            $values[(int) $idLang] = (string) Tools::getValue($key . '_' . $idLang, (string) Configuration::get($key, (int) $idLang));
         }
 
-        $idLang = (int) $this->context->language->id;
-        $dealIds = $this->parseIds((string) $helper->fields_value['M4P_DOD_PRODUCTS']);
-        $sourceIds = $this->parseIds((string) $helper->fields_value['M4P_DOD_SOURCE_PRODUCTS']);
-        $features = [['id' => 0, 'name' => $this->trans('Do not show', [], 'Modules.M4pdealofday.Admin')]];
-        foreach (Feature::getFeatures($idLang) as $feature) {
-            $features[] = ['id' => (int) $feature['id_feature'], 'name' => $feature['name']];
-        }
-        $save = ['title' => $this->trans('Save', [], 'Modules.M4pdealofday.Admin')];
+        return $values;
+    }
 
-        return $helper->generateForm([
-            ['form' => [
-                'legend' => ['title' => $this->trans('Section', [], 'Modules.M4pdealofday.Admin'), 'icon' => 'icon-tags'],
-                'input' => [
-                    ['type' => 'text', 'name' => 'M4P_DOD_TITLE', 'lang' => true, 'label' => $this->trans('Title', [], 'Modules.M4pdealofday.Admin')],
+    /** @return array<int, array<string, mixed>> */
+    private function dealCards(): array
+    {
+        $features = $this->featureOptions();
+
+        return [
+            [
+                'title' => $this->trans('Products in turn', [], 'Modules.M4pdealofday.Admin'),
+                'desc' => $this->trans('The first product is the deal today, the next one tomorrow and so on in a loop; the order starts again from the first product when the list changes. A product without a current discount (a specific price) is skipped for the next one. No product: only the other promotions are shown.', [], 'Modules.M4pdealofday.Admin'),
+                'fields' => [$this->pickerField('M4P_DOD_PRODUCTS', $this->trans('Products', [], 'Modules.M4pdealofday.Admin'), '')],
+            ],
+            [
+                'title' => $this->trans('Hours', [], 'Modules.M4pdealofday.Admin'),
+                'fields' => [
                     [
-                        'type' => 'text', 'name' => 'M4P_DOD_ALL_LABEL', 'lang' => true,
-                        'label' => $this->trans('Link next to the title', [], 'Modules.M4pdealofday.Admin'),
-                        'desc' => $this->trans('Leave empty to hide the link.', [], 'Modules.M4pdealofday.Admin'),
-                    ],
-                    [
-                        'type' => 'text', 'name' => 'M4P_DOD_ALL_URL', 'lang' => true,
-                        'label' => $this->trans('Link address', [], 'Modules.M4pdealofday.Admin'),
-                        'desc' => $this->trans('A full address or a path such as /pl/promocje. Leave empty for the shop\'s promotions page.', [], 'Modules.M4pdealofday.Admin'),
-                    ],
-                    [
-                        'type' => 'switch', 'name' => 'M4P_DOD_LOGGED_ONLY', 'is_bool' => true,
-                        'label' => $this->trans('Prices for logged-in customers only', [], 'Modules.M4pdealofday.Admin'),
-                        'desc' => $this->trans('Visitors who are not logged in see a link to log in instead of the price and the cart button.', [], 'Modules.M4pdealofday.Admin'),
-                        'values' => [
-                            ['id' => 'logged_only_on', 'value' => 1, 'label' => $this->trans('Yes', [], 'Admin.Global')],
-                            ['id' => 'logged_only_off', 'value' => 0, 'label' => $this->trans('No', [], 'Admin.Global')],
-                        ],
-                    ],
-                ],
-                'submit' => $save,
-            ]],
-            ['form' => [
-                'legend' => ['title' => $this->trans('Deal of the day', [], 'Modules.M4pdealofday.Admin'), 'icon' => 'icon-time'],
-                'input' => [
-                    [
-                        'type' => 'html', 'name' => 'M4P_DOD_PRODUCTS',
-                        'label' => $this->trans('Products', [], 'Modules.M4pdealofday.Admin'),
-                        'html_content' => $this->renderPicker('M4P_DOD_PRODUCTS', $dealIds),
-                        'desc' => $this->rotationDescription($dealIds),
-                    ],
-                    [
-                        'type' => 'text', 'name' => 'M4P_DOD_CUTOFF', 'class' => 'fixed-width-sm',
+                        'type' => 'text', 'narrow' => true, 'name' => 'M4P_DOD_CUTOFF', 'value' => $this->formValue('M4P_DOD_CUTOFF'), 'placeholder' => $this->sharedCutoff(),
                         'label' => $this->trans('Orders until', [], 'Modules.M4pdealofday.Admin'),
-                        'desc' => $this->trans('The countdown runs to this hour, e.g. 14:00. After it the card shows tomorrow\'s product.', [], 'Modules.M4pdealofday.Admin'),
+                        'help' => $this->trans('The countdown runs to this hour. After it the card shows tomorrow\'s product. Empty: the order cut-off of the shop (%time%).', ['%time%' => $this->sharedCutoff()], 'Modules.M4pdealofday.Admin'),
                     ],
                     [
-                        'type' => 'text', 'name' => 'M4P_DOD_NEXT', 'class' => 'fixed-width-sm',
+                        'type' => 'text', 'narrow' => true, 'name' => 'M4P_DOD_NEXT', 'value' => $this->formValue('M4P_DOD_NEXT'), 'placeholder' => '06:00',
                         'label' => $this->trans('Next deal from', [], 'Modules.M4pdealofday.Admin'),
-                        'desc' => $this->trans('Shown after the countdown ends, e.g. 6:00.', [], 'Modules.M4pdealofday.Admin'),
+                        'help' => $this->trans('Shown after the countdown ends.', [], 'Modules.M4pdealofday.Admin'),
                     ],
-                    ['type' => 'text', 'name' => 'M4P_DOD_KICKER_OPEN', 'lang' => true, 'label' => $this->trans('Badge until the cut-off', [], 'Modules.M4pdealofday.Admin')],
-                    ['type' => 'text', 'name' => 'M4P_DOD_KICKER_NEXT', 'lang' => true, 'label' => $this->trans('Badge after the cut-off', [], 'Modules.M4pdealofday.Admin')],
+                    ['type' => 'ml_text', 'name' => 'M4P_DOD_KICKER_OPEN', 'value' => $this->formLang('M4P_DOD_KICKER_OPEN'), 'label' => $this->trans('Badge until the cut-off', [], 'Modules.M4pdealofday.Admin')],
+                    ['type' => 'ml_text', 'name' => 'M4P_DOD_KICKER_NEXT', 'value' => $this->formLang('M4P_DOD_KICKER_NEXT'), 'label' => $this->trans('Badge after the cut-off', [], 'Modules.M4pdealofday.Admin')],
+                ],
+            ],
+            [
+                'title' => $this->trans('Ordered today', [], 'Modules.M4pdealofday.Admin'),
+                'desc' => $this->trans('A bar under the product shows how much of the quantity on offer was ordered since midnight.', [], 'Modules.M4pdealofday.Admin'),
+                'fields' => [
                     [
-                        'type' => 'text', 'name' => 'M4P_DOD_POOL', 'class' => 'fixed-width-sm',
+                        'type' => 'number', 'name' => 'M4P_DOD_POOL', 'value' => $this->formValue('M4P_DOD_POOL'), 'min' => 0,
                         'label' => $this->trans('Quantity on offer today', [], 'Modules.M4pdealofday.Admin'),
-                        'desc' => $this->trans('The bar shows how much of it was ordered since midnight. 0: no bar.', [], 'Modules.M4pdealofday.Admin'),
+                        'help' => $this->trans('0: no bar.', [], 'Modules.M4pdealofday.Admin'),
                     ],
-                    ['type' => 'text', 'name' => 'M4P_DOD_POOL_UNIT', 'lang' => true, 'class' => 'fixed-width-sm', 'label' => $this->trans('Unit of the quantity', [], 'Modules.M4pdealofday.Admin')],
+                    ['type' => 'ml_text', 'name' => 'M4P_DOD_POOL_UNIT', 'value' => $this->formLang('M4P_DOD_POOL_UNIT'), 'label' => $this->trans('Unit of the quantity', [], 'Modules.M4pdealofday.Admin')],
+                ],
+            ],
+            [
+                'title' => $this->trans('Product details on the card', [], 'Modules.M4pdealofday.Admin'),
+                'fields' => [
                     [
-                        'type' => 'select', 'name' => 'M4P_DOD_FEATURE_PACK',
+                        'type' => 'select', 'name' => 'M4P_DOD_FEATURE_PACK', 'value' => $this->formValue('M4P_DOD_FEATURE_PACK'), 'options' => $features,
                         'label' => $this->trans('Packaging from the feature', [], 'Modules.M4pdealofday.Admin'),
-                        'desc' => $this->trans('Its value is shown under the product name.', [], 'Modules.M4pdealofday.Admin'),
-                        'options' => ['query' => $features, 'id' => 'id', 'name' => 'name'],
+                        'help' => $this->trans('Its value is shown under the product name.', [], 'Modules.M4pdealofday.Admin'),
                     ],
                     [
-                        'type' => 'select', 'name' => 'M4P_DOD_FEATURE_UNIT',
+                        'type' => 'select', 'name' => 'M4P_DOD_FEATURE_UNIT', 'value' => $this->formValue('M4P_DOD_FEATURE_UNIT'), 'options' => $features,
                         'label' => $this->trans('Price unit from the feature', [], 'Modules.M4pdealofday.Admin'),
-                        'desc' => $this->trans('Shown after the price, e.g. "net / kg". Without a value the unit from the product\'s price tab is used.', [], 'Modules.M4pdealofday.Admin'),
-                        'options' => ['query' => $features, 'id' => 'id', 'name' => 'name'],
+                        'help' => $this->trans('Shown after the price, e.g. "net / kg". Without a value the unit from the product\'s price tab is used.', [], 'Modules.M4pdealofday.Admin'),
                     ],
                 ],
-                'submit' => $save,
-            ]],
-            ['form' => [
-                'legend' => ['title' => $this->trans('Other promotions', [], 'Modules.M4pdealofday.Admin'), 'icon' => 'icon-list'],
-                'input' => [
-                    [
-                        'type' => 'text', 'name' => 'M4P_DOD_COUNT', 'class' => 'fixed-width-sm',
-                        'label' => $this->trans('Number of products next to the deal', [], 'Modules.M4pdealofday.Admin'),
-                        'desc' => $this->trans('0: only the deal card. At most %max%.', ['%max%' => self::MAX_PRODUCTS], 'Modules.M4pdealofday.Admin'),
-                    ],
-                    [
-                        'type' => 'select', 'name' => 'M4P_DOD_SOURCE', 'class' => 'js-m4p-dod-source',
-                        'label' => $this->trans('Products shown', [], 'Modules.M4pdealofday.Admin'),
-                        'options' => ['query' => [
-                            ['id' => 'discounted', 'name' => $this->trans('Products with a current discount', [], 'Modules.M4pdealofday.Admin')],
-                            ['id' => 'category', 'name' => $this->trans('Products from a category', [], 'Modules.M4pdealofday.Admin')],
-                            ['id' => 'products', 'name' => $this->trans('Chosen products', [], 'Modules.M4pdealofday.Admin')],
-                        ], 'id' => 'id', 'name' => 'name'],
-                    ],
-                    [
-                        'type' => 'select', 'name' => 'M4P_DOD_SOURCE_CATEGORY', 'form_group_class' => 'js-m4p-dod-source-category',
-                        'label' => $this->trans('Category', [], 'Modules.M4pdealofday.Admin'),
-                        'desc' => $this->trans('Products in the order set in the category.', [], 'Modules.M4pdealofday.Admin'),
-                        'options' => ['query' => $this->categoryOptions($idLang), 'id' => 'id', 'name' => 'name'],
-                    ],
-                    [
-                        'type' => 'html', 'name' => 'M4P_DOD_SOURCE_PRODUCTS', 'form_group_class' => 'js-m4p-dod-source-products',
-                        'label' => $this->trans('Chosen products', [], 'Modules.M4pdealofday.Admin'),
-                        'html_content' => $this->renderPicker('M4P_DOD_SOURCE_PRODUCTS', $sourceIds),
-                        'desc' => $this->trans('Shown in this order; inactive products are skipped.', [], 'Modules.M4pdealofday.Admin'),
-                    ],
-                ],
-                'submit' => $save,
-            ]],
-        ]);
+            ],
+        ];
     }
 
-    private function categoryOptions(int $idLang): array
+    /** @return array<int, array<string, mixed>> */
+    private function otherCards(): array
     {
-        $options = [['id' => 0, 'name' => '–']];
-        foreach (Category::getCategories($idLang, false, false) as $category) {
-            $depth = (int) $category['level_depth'];
-            if ($depth < 1) {
-                continue;
-            }
-            $options[] = ['id' => (int) $category['id_category'], 'name' => str_repeat('– ', $depth - 1) . $category['name']];
+        return [[
+            'title' => $this->trans('Products next to the deal', [], 'Modules.M4pdealofday.Admin'),
+            'fields' => [
+                [
+                    'type' => 'number', 'name' => 'M4P_DOD_COUNT', 'value' => $this->formValue('M4P_DOD_COUNT'), 'min' => 0, 'max' => self::MAX_PRODUCTS,
+                    'label' => $this->trans('Number of products', [], 'Modules.M4pdealofday.Admin'),
+                    'help' => $this->trans('0: only the deal card. At most %max%.', ['%max%' => self::MAX_PRODUCTS], 'Modules.M4pdealofday.Admin'),
+                ],
+                [
+                    'type' => 'select', 'name' => 'M4P_DOD_SOURCE', 'value' => $this->formValue('M4P_DOD_SOURCE'), 'options' => $this->sourceOptions(),
+                    'label' => $this->trans('Products shown', [], 'Modules.M4pdealofday.Admin'),
+                ],
+                [
+                    'type' => 'select', 'name' => 'M4P_DOD_SOURCE_CATEGORY', 'value' => $this->formValue('M4P_DOD_SOURCE_CATEGORY'),
+                    'options' => $this->categoryOptions((int) $this->context->language->id),
+                    'label' => $this->trans('Category', [], 'Modules.M4pdealofday.Admin'),
+                    'help' => $this->trans('Products in the order set in the category.', [], 'Modules.M4pdealofday.Admin'),
+                ],
+                $this->pickerField('M4P_DOD_SOURCE_PRODUCTS', $this->trans('Chosen products', [], 'Modules.M4pdealofday.Admin'), $this->trans('Shown in this order; inactive products are skipped.', [], 'Modules.M4pdealofday.Admin')),
+            ],
+        ]];
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function sectionCards(): array
+    {
+        return [
+            [
+                'title' => $this->trans('Section heading', [], 'Modules.M4pdealofday.Admin'),
+                'fields' => [
+                    ['type' => 'ml_text', 'name' => 'M4P_DOD_TITLE', 'value' => $this->formLang('M4P_DOD_TITLE'), 'label' => $this->trans('Title', [], 'Modules.M4pdealofday.Admin')],
+                    [
+                        'type' => 'ml_text', 'name' => 'M4P_DOD_ALL_LABEL', 'value' => $this->formLang('M4P_DOD_ALL_LABEL'),
+                        'label' => $this->trans('Link next to the title', [], 'Modules.M4pdealofday.Admin'),
+                        'help' => $this->trans('Empty: no link.', [], 'Modules.M4pdealofday.Admin'),
+                    ],
+                    [
+                        'type' => 'ml_text', 'name' => 'M4P_DOD_ALL_URL', 'value' => $this->formLang('M4P_DOD_ALL_URL'),
+                        'label' => $this->trans('Link address', [], 'Modules.M4pdealofday.Admin'),
+                        'help' => $this->trans('A full address or a path such as /pl/promocje. Empty: the shop\'s promotions page.', [], 'Modules.M4pdealofday.Admin'),
+                    ],
+                ],
+            ],
+            [
+                'title' => $this->trans('Prices', [], 'Modules.M4pdealofday.Admin'),
+                'layout' => 'rows',
+                'fields' => [[
+                    'type' => 'switch', 'name' => 'M4P_DOD_LOGGED_ONLY', 'value' => (int) $this->formValue('M4P_DOD_LOGGED_ONLY'),
+                    'label' => $this->trans('Prices for logged-in customers only', [], 'Modules.M4pdealofday.Admin'),
+                    'help' => $this->trans('Visitors who are not logged in see a link to log in instead of the price and the cart button.', [], 'Modules.M4pdealofday.Admin'),
+                ]],
+            ],
+        ];
+    }
+
+    private function pickerField(string $name, string $label, string $help): array
+    {
+        $ids = $this->parseIds($this->formValue($name));
+        $this->context->smarty->assign('m4pDodPicker', [
+            'id' => self::PAGE_ID . '-' . $name,
+            'name' => $name,
+            'label' => $label,
+            'help' => $help,
+            'value' => implode(',', $ids),
+            'products' => json_encode($this->productsByIds($ids), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP),
+            'search_url' => $this->adminUrl(),
+        ]);
+
+        return ['type' => 'html', 'html' => $this->context->smarty->fetch(__DIR__ . '/views/templates/admin/product-picker.tpl')];
+    }
+
+    /** @return array<int, array{value: string, label: string}> */
+    private function sourceOptions(): array
+    {
+        return [
+            ['value' => 'discounted', 'label' => $this->trans('Products with a current discount', [], 'Modules.M4pdealofday.Admin')],
+            ['value' => 'category', 'label' => $this->trans('Products from a category', [], 'Modules.M4pdealofday.Admin')],
+            ['value' => 'products', 'label' => $this->trans('Chosen products', [], 'Modules.M4pdealofday.Admin')],
+        ];
+    }
+
+    /** @return array<int, array{value: string, label: string}> */
+    private function featureOptions(): array
+    {
+        $options = [['value' => '0', 'label' => $this->trans('Do not show', [], 'Modules.M4pdealofday.Admin')]];
+        foreach (Feature::getFeatures((int) $this->context->language->id) as $feature) {
+            $options[] = ['value' => (string) (int) $feature['id_feature'], 'label' => (string) $feature['name']];
         }
 
         return $options;
     }
 
-    private function rotationDescription(array $dealIds): string
+    /** @return array<int, array{value: string, label: string}> */
+    private function categoryOptions(int $idLang): array
     {
-        $text = $this->trans('Search by name or reference. The first product is the deal today, the next one tomorrow and so on in a loop; the order starts again from the first product when you change the list. A product without a current discount (a specific price) is skipped for the next one.', [], 'Modules.M4pdealofday.Admin');
-        if ($dealIds === []) {
-            return $text . ' ' . $this->trans('No product: only the other promotions are shown.', [], 'Modules.M4pdealofday.Admin');
+        $options = [['value' => '0', 'label' => '–']];
+        foreach (Category::getCategories($idLang, false, false) as $category) {
+            $depth = (int) $category['level_depth'];
+            if ($depth < 1) {
+                continue;
+            }
+            $options[] = ['value' => (string) (int) $category['id_category'], 'label' => str_repeat('– ', $depth - 1) . $category['name']];
         }
+
+        return $options;
+    }
+
+    /**
+     * Update line of the header from m4p_core's update check; null hides it when m4p_core is not there.
+     *
+     * @return array{type: string, label: string, url: string}|null
+     */
+    private function updateState(): ?array
+    {
+        if (!Module::isEnabled(self::CORE_MODULE)) {
+            return null;
+        }
+        Module::getInstanceByName(self::CORE_MODULE);
+        if (!class_exists('M4pCoreUpdates')) {
+            return null;
+        }
+        foreach (M4pCoreUpdates::components() as $row) {
+            if ($row['theme'] || $row['name'] !== $this->name) {
+                continue;
+            }
+            if ($row['state'] === M4pCoreUpdates::STATE_UPDATE) {
+                return ['type' => 'info', 'label' => $this->trans('Version %version% available', ['%version%' => $row['available']], 'Modules.M4pdealofday.Admin'), 'url' => (string) $row['url']];
+            }
+            if ($row['state'] === M4pCoreUpdates::STATE_CURRENT) {
+                return ['type' => 'success', 'label' => $this->trans('Up to date', [], 'Modules.M4pdealofday.Admin'), 'url' => ''];
+            }
+        }
+
+        return ['type' => 'neutral', 'label' => $this->trans('Updates: not checked', [], 'Modules.M4pdealofday.Admin'), 'url' => ''];
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function stateTiles(): array
+    {
+        $info = $this->trans('Information', [], 'Modules.M4pdealofday.Admin');
         $names = [];
-        foreach ($this->productsByIds($dealIds) as $product) {
-            $names[$product['id']] = $product['name'] . ($product['reference'] !== '' ? ' (' . $product['reference'] . ')' : '');
+        foreach ($this->productsByIds($this->parseIds((string) Configuration::get('M4P_DOD_PRODUCTS'))) as $product) {
+            $names[$product['id']] = $product['name'];
         }
         $today = $this->rotation(new DateTimeImmutable('today'))[0] ?? 0;
         $tomorrow = $this->rotation(new DateTimeImmutable('tomorrow'))[0] ?? 0;
+        $window = $this->dealWindow();
+        $count = (int) Configuration::get('M4P_DOD_COUNT');
+        $sources = array_column($this->sourceOptions(), 'label', 'value');
 
-        return $text . ' ' . $this->trans('Today: %today%. Tomorrow: %tomorrow%.', [
-            '%today%' => $names[$today] ?? '–',
-            '%tomorrow%' => $names[$tomorrow] ?? '–',
-        ], 'Modules.M4pdealofday.Admin');
+        return [
+            [
+                'label' => $this->trans('Deal of the day today', [], 'Modules.M4pdealofday.Admin'),
+                'value' => $names[$today] ?? $this->trans('None', [], 'Modules.M4pdealofday.Admin'),
+                'note' => isset($names[$tomorrow]) && count($names) > 1 ? $this->trans('Tomorrow: %name%', ['%name%' => $names[$tomorrow]], 'Modules.M4pdealofday.Admin') : '',
+                'state' => isset($names[$today]) ? 'ok' : 'empty',
+                'state_label' => $info,
+            ],
+            [
+                'label' => $this->trans('Orders until', [], 'Modules.M4pdealofday.Admin'),
+                'value' => $this->formatHour($window['to']),
+                'note' => $this->trans('Next deal from %time%', ['%time%' => $this->formatHour($window['from'])], 'Modules.M4pdealofday.Admin')
+                    . ((string) Configuration::get('M4P_DOD_CUTOFF') === '' ? ' – ' . $this->trans('cut-off of the shop', [], 'Modules.M4pdealofday.Admin') : ''),
+                'url' => (string) Configuration::get('M4P_DOD_CUTOFF') === '' ? $this->coreSettingsUrl() : '',
+                'state' => 'ok', 'state_label' => $info,
+            ],
+            [
+                'label' => $this->trans('Other promotions', [], 'Modules.M4pdealofday.Admin'),
+                'value' => $count,
+                'note' => $count ? (string) ($sources[(string) Configuration::get('M4P_DOD_SOURCE')] ?? '') : '',
+                'state' => $count ? 'ok' : 'empty', 'state_label' => $info,
+            ],
+        ];
+    }
+
+    /** The deal's own cut-off, else the order cut-off of the shop. */
+    private function cutoff(): string
+    {
+        $own = trim((string) Configuration::get('M4P_DOD_CUTOFF'));
+
+        return preg_match(self::TIME_PATTERN, $own) ? $own : $this->sharedCutoff();
+    }
+
+    /** The order cut-off set in m4p_core for the whole shop; 14:00 without it. */
+    public function sharedCutoff(): string
+    {
+        $cutoff = Module::isEnabled(self::CORE_MODULE) ? trim((string) Configuration::get('M4P_CORE_ORDER_CUTOFF')) : '';
+
+        return preg_match(self::TIME_PATTERN, $cutoff) ? $cutoff : self::DEFAULT_CUTOFF;
+    }
+
+    private function coreSettingsUrl(): string
+    {
+        if (!Module::isEnabled(self::CORE_MODULE) || !Tab::getIdFromClassName('AdminM4pCoreSettings')) {
+            return '';
+        }
+
+        return $this->context->link->getAdminLink('AdminM4pCoreSettings', true, [], ['section' => 'delivery']);
     }
 
     // ---- Front office ------------------------------------------------------------------------
@@ -708,7 +891,7 @@ class M4p_Dealofday extends Module
     private function dealWindow(): array
     {
         $openFrom = $this->secondsOfDay((string) Configuration::get('M4P_DOD_NEXT'), 6 * 3600);
-        $openTo = $this->secondsOfDay((string) Configuration::get('M4P_DOD_CUTOFF'), 14 * 3600);
+        $openTo = $this->secondsOfDay($this->cutoff(), 14 * 3600);
         if ($openTo <= $openFrom) {
             $openFrom = 0;
         }

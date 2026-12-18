@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-15
+
+### Changed
+
+- New settings page: module header with state tiles (today's deal product, order cut-off, other promotions), Deal of
+  the day, Other promotions and Heading and prices tabs, and a save bar that counts changed fields. The product
+  lists show each product with its reference and buttons to move it up or down and remove it.
+- "Orders until" left empty follows the order cut-off set for the shop in M4P Core (14:00 without it); an upgrade
+  turns a cut-off equal to the shop's one into an empty field.
+
 ## [1.1.3] - 2026-12-07
 
 ### Changed
